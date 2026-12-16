@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"><head><meta charset="UTF-8">
+<title>URL Shortener</title><style>
+body{font-family:system-ui,sans-serif;max-width:960px;margin:2rem auto;padding:0 1rem;color:#1a1a1a}
+h1{margin-bottom:.2rem}.sub{color:#555;margin-top:0}
+.cards{display:flex;gap:1rem;flex-wrap:wrap;margin:1rem 0}
+.card{border:1px solid #ddd;border-radius:8px;padding:.8rem 1.2rem;min-width:110px}
+.card b{font-size:1.5rem;display:block}
+section{border:1px solid #ddd;border-radius:8px;padding:1rem;margin:1rem 0}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:.4rem;border-bottom:1px solid #eee}
+input,select,textarea{padding:.4rem;margin:.2rem .4rem .2rem 0}
+button{padding:.45rem .9rem;cursor:pointer}
+.msg{background:#e6f4ea;padding:.6rem;border-radius:6px}.err{background:#fde8e8;padding:.6rem;border-radius:6px}
+.inline{display:inline}code{background:#f3f3f3;padding:.1rem .3rem;border-radius:4px}
+</style></head><body>
+<h1>URL Shortener</h1><p class="sub">Short links with custom aliases, expiry and click counts. REST API remains available under <code>/api</code>.</p>
+<p class="msg" th:if="${message}" th:text="${message}"></p>
+<p class="err" th:if="${error}" th:text="${error}"></p>
+<div class="cards">
+ <div class="card"><b th:text="${#lists.size(links)}">0</b>Links</div>
+ <div class="card"><b th:text="${totalClicks}">0</b>Total clicks</div>
+</div>
+<section><h2>Shorten a URL</h2>
+<form method="post" th:action="@{/links}">
+ <input name="url" type="url" placeholder="https://example.com/very/long" required size="44">
+ <input name="alias" placeholder="Custom alias (optional)" pattern="[A-Za-z0-9_-]{3,32}">
+ <input name="expiresInDays" type="number" min="1" max="3650" placeholder="Expires in days">
+ <button type="submit">Shorten</button></form></section>
+<section><h2>Links</h2>
+<table><tr><th>Short link</th><th>Target</th><th>Clicks</th><th>Expires</th><th></th></tr>
+<tr th:each="l : ${links}">
+ <td><a th:href="@{/{code}(code=${l.code()})}" th:text="'/' + ${l.code()}"></a></td>
+ <td><a th:href="${l.url()}" th:text="${l.url()}"></a></td>
+ <td th:text="${l.clicks()}"></td><td th:text="${l.expiresAt()}"></td>
+ <td><form class="inline" method="post" th:action="@{/links/{code}/delete(code=${l.code()})}"><button>Delete</button></form></td></tr>
+<tr th:if="${#lists.isEmpty(links)}"><td colspan="5">No links yet. Shorten one above.</td></tr>
+</table></section>
+</body></html>
